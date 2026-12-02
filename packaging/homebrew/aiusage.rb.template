@@ -1,0 +1,26 @@
+# Homebrew cask. release workflow가 @VERSION@, @SHA256@, @REPO@를 채워 aiusage.rb로 만든다.
+# 만들어진 파일을 tap 저장소(homebrew-aiusage)의 Casks/ 아래에 둔다.
+cask "aiusage" do
+  version "@VERSION@"
+  sha256 "@SHA256@"
+
+  url "https://github.com/@REPO@/releases/download/v#{version}/AIUsage.zip"
+  name "AIUsage"
+  desc "Menu bar app showing token usage and estimated cost of local AI coding tools"
+  homepage "https://github.com/@REPO@"
+
+  depends_on macos: ">= :sonoma"
+
+  app "AIUsage.app"
+
+  zap trash: [
+    "~/Library/Application Support/AIUsage",
+    "~/Library/Caches/AIUsage",
+    "~/Library/Preferences/dev.aiusage.AIUsage.plist",
+  ]
+
+  caveats <<~EOS
+    This build is ad-hoc signed and not notarized. If macOS refuses to open it, run:
+      xattr -d com.apple.quarantine /Applications/AIUsage.app
+  EOS
+end

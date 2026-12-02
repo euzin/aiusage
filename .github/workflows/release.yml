@@ -1,0 +1,47 @@
+name: release
+
+# v로 시작하는 tag를 push하면 universal 앱을 빌드해 GitHub Release에 올린다.
+# 서명은 ad-hoc이다. Developer ID 서명·공증을 추가하려면 build-app.sh의 AIUSAGE_SIGN_ID와 notarytool 단계를 넣는다.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Test
+        run: swift test
+
+      - name: Build universal app
+        env:
+          AIUSAGE_VERSION: ${{ github.ref_name }}
+          AIUSAGE_REPO: ${{ github.repository }}
+          AIUSAGE_UNIVERSAL: "1"
+        run: |
+          export AIUSAGE_VERSION="${AIUSAGE_VERSION#v}"
+          ./scripts/build-app.sh
+          ditto -c -k --keepParent dist/AIUsage.app dist/AIUsage.zip
+
+      - name: Generate Homebrew cask
+        env:
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          SHA="$(shasum -a 256 dist/AIUsage.zip | cut -d' ' -f1)"
+          sed -e "s|@VERSION@|${TAG#v}|" -e "s|@SHA256@|${SHA}|" -e "s|@REPO@|${REPO}|g" \
+            packaging/homebrew/aiusage.rb.template > dist/aiusage.rb
+          cat dist/aiusage.rb
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/AIUsage.zip dist/aiusage.rb --title "$TAG" --generate-notes

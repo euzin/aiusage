@@ -1,0 +1,93 @@
+/* 코드의 문자열 키는 영어 원문이다. 여기에는 한국어 번역만 둔다.
+   scripts/build-app.sh 가 이 폴더를 AIUsage.app/Contents/Resources 로 복사한다. */
+
+/* 메뉴 막대 값 */
+"Today's estimated cost" = "오늘 추정 비용";
+"Today's tokens" = "오늘 토큰 수";
+"This week's estimated cost" = "이번 주 추정 비용";
+"This month's estimated cost" = "이번 달 추정 비용";
+
+/* popover */
+"AI Usage" = "AI 사용량";
+"Cost" = "비용";
+"Tokens" = "토큰";
+"Week" = "주간";
+"30 days" = "30일";
+"Chart range" = "그래프 기간";
+"Displayed value" = "표시 값";
+"No usage records were found on this Mac. If a tool stores its data elsewhere, choose its folder in Settings." = "이 Mac에서 사용 기록을 찾지 못했습니다. 도구가 데이터를 다른 위치에 저장한다면 설정에서 폴더를 지정하세요.";
+"Turn on a provider in Settings." = "설정에서 provider를 켜세요.";
+"No price registered (counted as $0): %@" = "단가 미등록(비용 0으로 계산): %@";
+"Refresh" = "새로고침";
+"Settings…" = "설정…";
+"Quit" = "종료";
+"This week" = "이번 주";
+"Last week" = "전주";
+"Last week to date" = "전주 같은 시점";
+"Last week total" = "전주 전체";
+"%@ %lld%% vs. last week to date" = "전주 같은 시점 대비 %1$@ %2$lld%%";
+"Daily max %@" = "일 최대 %@";
+"%@: last week %@" = "%1$@: 전주 %2$@";
+"%@: last week %@, this week %@" = "%1$@: 전주 %2$@, 이번 주 %3$@";
+"Last 30 days" = "최근 30일";
+"Daily average" = "일 평균";
+"Daily max" = "일 최대";
+"Today" = "오늘";
+"Provider" = "Provider";
+"This month" = "이번 달";
+"Total" = "합계";
+"%@ plan limits" = "%@ 플랜 한도";
+"resets %@" = "%@ 초기화";
+"Weekly window" = "주간";
+"%lld-day window" = "%lld일";
+"%lld-hour window" = "%lld시간";
+"%lld-minute window" = "%lld분";
+"%@ details" = "%@ 상세";
+"This month by model" = "이번 달 모델별";
+"No usage this month" = "이번 달 사용 기록 없음";
+"This week by project" = "이번 주 프로젝트별";
+
+/* 설정 */
+"Providers" = "Provider";
+"Only providers with usage records on this Mac can be turned on. If a tool stores its data somewhere else, choose its data folder." = "이 Mac에서 사용 기록이 발견된 provider만 켤 수 있습니다. 도구가 데이터를 다른 위치에 저장한다면 데이터 폴더를 직접 지정하세요.";
+"Found" = "발견됨";
+"No usage records" = "사용 기록 없음";
+"Default location" = "기본 위치";
+"Choose…" = "폴더 지정…";
+"Reset" = "기본값으로";
+"%lld files read · %lld unreadable lines" = "읽은 파일 %1$lld개 · 해석 실패 %2$lld줄";
+"Choose the data folder of %@" = "%@의 데이터 폴더를 선택하세요";
+"Display" = "표시";
+"Menu bar value" = "메뉴 막대 값";
+"Refresh interval" = "갱신 주기";
+"1 minute" = "1분";
+"5 minutes" = "5분";
+"15 minutes" = "15분";
+"Week starts on" = "주 시작 요일";
+"System setting" = "시스템 설정";
+"Monday" = "월요일";
+"Sunday" = "일요일";
+"Currency" = "통화";
+"KRW per 1 USD" = "1달러당 원화";
+"Budget" = "예산";
+"Daily budget (USD)" = "일 예산 (USD)";
+"Weekly budget (USD)" = "주 예산 (USD)";
+"Daily budget" = "일 예산";
+"Weekly budget" = "주 예산";
+"%@ of %@ used (%lld%%)" = "%2$@ 중 %1$@ 사용 (%3$lld%%)";
+"A notification is sent once at 80% and once at 100% of each budget. Enter 0 to turn a budget off." = "예산의 80%와 100%를 넘을 때 한 번씩 알림을 보냅니다. 0을 입력하면 해당 예산을 쓰지 않습니다.";
+"Pricing" = "단가";
+"Custom pricing file" = "사용자 단가 파일";
+"Open…" = "열기…";
+"Reload" = "다시 읽기";
+"The pricing file could not be read, so built-in prices are used: %@" = "단가 파일을 읽지 못해 기본 단가로 계산합니다: %@";
+"Estimated cost converts token counts at each model's list API price. It differs from what a subscription plan actually charges. Add or override models in the pricing file, then press Reload." = "추정 비용은 토큰 수를 각 모델의 API 정가로 환산한 값이며 구독 플랜의 실제 청구액과 다릅니다. 단가 파일에 모델을 추가하거나 값을 바꾼 뒤 다시 읽기를 누르세요.";
+"Launch at login" = "로그인 시 자동 실행";
+"Could not change launch at login: %@" = "자동 실행 설정 실패: %@";
+"Check for new versions daily" = "하루 한 번 새 버전 확인";
+"Version %@ is available" = "%@ 버전을 받을 수 있습니다";
+"AIUsage only reads local log files. It makes no network requests unless the version check above is turned on." = "AIUsage는 로컬 로그 파일만 읽습니다. 위의 새 버전 확인을 켜지 않으면 네트워크 요청을 보내지 않습니다.";
+
+/* 오류 */
+"opencode database query failed: %@" = "opencode DB 조회 실패: %@";
+"Claude Code log directory not found: %@" = "Claude Code 로그 디렉터리가 없습니다: %@";
