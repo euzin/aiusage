@@ -1,4 +1,4 @@
-# Homebrew cask. release workflow가 @VERSION@, @SHA256@, @REPO@를 채워 aiusage.rb로 만든다.
+# Homebrew cask. release workflow가 version, sha256, 저장소 이름 자리를 채워 aiusage.rb로 만든다.
 # 만들어진 파일을 tap 저장소(homebrew-aiusage)의 Casks/ 아래에 둔다.
 cask "aiusage" do
   version "@VERSION@"
@@ -9,7 +9,7 @@ cask "aiusage" do
   desc "Menu bar app showing token usage and estimated cost of local AI coding tools"
   homepage "https://github.com/@REPO@"
 
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "AIUsage.app"
 
