@@ -37,10 +37,10 @@ macOS 14 이상이 필요합니다.
 ### Homebrew
 
 ```bash
-brew install --cask --no-quarantine euzin-lee_kgames/aiusage/aiusage
+brew install --cask --no-quarantine euzin/aiusage/aiusage
 ```
 
-`euzin-lee_kgames/homebrew-aiusage` tap에서 설치합니다. 릴리스 빌드는 ad-hoc 서명이고 공증되지 않아, quarantine 속성을 지우지 않으면 macOS가 실행을 막습니다. `--no-quarantine`이 그 속성을 지웁니다.
+`euzin/homebrew-aiusage` tap에서 설치합니다. 릴리스 빌드는 ad-hoc 서명이고 공증되지 않아, quarantine 속성을 지우지 않으면 macOS가 실행을 막습니다. `--no-quarantine`이 그 속성을 지웁니다.
 
 ### 직접 다운로드
 
