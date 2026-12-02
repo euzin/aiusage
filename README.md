@@ -37,10 +37,10 @@ Requires macOS 14 or later.
 ### Homebrew
 
 ```bash
-brew install --cask --no-quarantine OWNER/aiusage/aiusage
+brew install --cask --no-quarantine euzin-lee_kgames/aiusage/aiusage
 ```
 
-Replace `OWNER` with the GitHub account that hosts the tap. The release build is ad-hoc signed and not notarized, so macOS blocks it unless the quarantine attribute is removed; `--no-quarantine` does that.
+This installs from the `euzin-lee_kgames/homebrew-aiusage` tap. The release build is ad-hoc signed and not notarized, so macOS blocks it unless the quarantine attribute is removed; `--no-quarantine` does that.
 
 ### Download
 
