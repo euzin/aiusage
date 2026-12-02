@@ -6,7 +6,7 @@ public enum ClaudeCodeProviderError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .logDirectoryNotFound(let roots):
-            "Claude Code 로그 디렉터리가 없습니다: " + roots.map(\.path).joined(separator: ", ")
+            String(localized: "Claude Code log directory not found: \(roots.map(\.path).joined(separator: ", "))")
         }
     }
 }
@@ -26,28 +26,58 @@ public actor ClaudeCodeProvider: UsageProvider {
     private var offsets: [String: UInt64] = [:]
     /// 중복 제거 키 → 항목. 집계 구간(이번 달·이번 주)에 속한 항목만 보관한다.
     private var entries: [String: UsageEntry] = [:]
+    /// 사용량 줄로 보이는데 JSON 해석에 실패한 줄 수(누적).
+    private var malformedLines = 0
+    /// 마지막 조회에서 읽기 대상이 된 파일 수.
+    private var filesScanned = 0
 
-    public static var defaultRoots: [URL] {
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        return [
-            home.appending(path: ".claude/projects"),
-            home.appending(path: ".config/claude/projects"),
-        ]
+    /// 디스크에 저장하는 상태. 앱을 다시 켰을 때 이미 읽은 부분을 다시 읽지 않게 한다.
+    private struct Stored: Codable {
+        var version: Int
+        /// 읽는 위치가 바뀌면 캐시를 버리기 위해 roots 경로를 함께 저장한다.
+        var scope: [String]
+        var offsets: [String: UInt64]
+        var entries: [String: UsageEntry]
+        var malformedLines: Int
     }
+
+    /// 저장 형식이나 parser 출력이 바뀌면 올린다.
+    private static let storedVersion = 1
+    private let storage: URL?
+    private var needsSave = false
+
+    public static var defaultRoots: [URL] { ProviderPaths.resolve().claudeRoots }
 
     public init(
         roots: [URL] = ClaudeCodeProvider.defaultRoots,
         calendar: Calendar = .current,
-        pricing: PricingTable = .anthropic
+        pricing: PricingTable = .standard,
+        cacheDirectory: URL? = nil
     ) {
         self.roots = roots
         self.calendar = calendar
         self.pricing = pricing
+        self.storage = cacheDirectory?.appending(path: "claude.plist")
+        if let storage, let stored: Stored = DiskCache.read(storage),
+           stored.version == Self.storedVersion, stored.scope == roots.map(\.path) {
+            offsets = stored.offsets
+            entries = stored.entries
+            malformedLines = stored.malformedLines
+        }
+    }
+
+    public nonisolated var watchedPaths: [URL] { roots }
+
+    public nonisolated var isAvailable: Bool {
+        roots.contains { FileManager.default.fileExists(atPath: $0.path) }
     }
 
     public func fetchUsage(now: Date) throws -> UsageSnapshot {
         let cutoff = UsageAggregator.windowStart(now: now, calendar: calendar)
+        let before = entries.count
         entries = entries.filter { $0.value.timestamp >= cutoff }
+        if entries.count != before { needsSave = true }
+        filesScanned = 0
 
         let fm = FileManager.default
         let existing = roots.filter { fm.fileExists(atPath: $0.path) }
@@ -68,7 +98,17 @@ public actor ClaudeCodeProvider: UsageProvider {
             }
         }
 
-        return UsageAggregator.snapshot(entries: entries.values, now: now, calendar: calendar, pricing: pricing)
+        if needsSave, let storage {
+            DiskCache.write(
+                Stored(version: Self.storedVersion, scope: roots.map(\.path), offsets: offsets, entries: entries, malformedLines: malformedLines),
+                to: storage
+            )
+            needsSave = false
+        }
+
+        var snapshot = UsageAggregator.snapshot(entries: entries.values, now: now, calendar: calendar, pricing: pricing)
+        snapshot.diagnostics = ProviderDiagnostics(filesScanned: filesScanned, malformedLines: malformedLines)
+        return snapshot
     }
 
     private func readNewLines(of url: URL, size: UInt64, modified: Date, cutoff: Date) {
@@ -77,6 +117,7 @@ public actor ClaudeCodeProvider: UsageProvider {
 
         // 한 번도 읽지 않은 파일의 수정 시각이 집계 구간 이전이면 구간 내 항목이 있을 수 없다.
         if offsets[path] == nil, modified < cutoff { return }
+        if modified >= cutoff { filesScanned += 1 }
         // 파일이 줄어들었으면(교체·잘림) 처음부터 다시 읽는다.
         if size < offset { offset = 0 }
         guard size > offset else { return }
@@ -91,9 +132,17 @@ public actor ClaudeCodeProvider: UsageProvider {
 
         let complete = data[data.startIndex...lastNewline]
         offsets[path] = offset + UInt64(complete.count)
+        needsSave = true
 
         for line in complete.split(separator: 0x0A) {
-            guard let entry = parser.parse(Data(line)), entry.timestamp >= cutoff else { continue }
+            let parsed: UsageEntry?
+            do {
+                parsed = try parser.parseChecked(Data(line))
+            } catch {
+                malformedLines += 1
+                continue
+            }
+            guard let entry = parsed, entry.timestamp >= cutoff else { continue }
             // 같은 응답이 스트리밍 중간 상태로 여러 번 기록될 수 있어 output 토큰이 더 큰 쪽을 남긴다.
             if let old = entries[entry.key], old.tokens.output > entry.tokens.output { continue }
             entries[entry.key] = entry

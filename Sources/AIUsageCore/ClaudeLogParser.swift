@@ -9,10 +9,15 @@ public struct ClaudeLogParser {
     public init() {}
 
     public func parse(_ line: Data) -> UsageEntry? {
+        (try? parseChecked(line)) ?? nil
+    }
+
+    /// `parse`와 같지만 JSON 해석에 실패하면 오류를 던진다.
+    func parseChecked(_ line: Data) throws -> UsageEntry? {
         // 대부분의 줄(user, attachment 등)은 usage가 없으므로 JSON 디코딩 전에 걸러낸다.
-        guard line.range(of: Self.usageMarker) != nil,
-              let raw = try? decoder.decode(Line.self, from: line),
-              let message = raw.message,
+        guard line.range(of: Self.usageMarker) != nil else { return nil }
+        let raw = try decoder.decode(Line.self, from: line)
+        guard let message = raw.message,
               let usage = message.usage,
               let model = message.model, model != "<synthetic>",
               let timestamp = raw.timestamp.flatMap(Self.parseDate)
@@ -43,7 +48,8 @@ public struct ClaudeLogParser {
                 cacheWrite5m: write5m,
                 cacheWrite1h: write1h,
                 cacheRead: usage.cache_read_input_tokens ?? 0
-            )
+            ),
+            project: raw.cwd
         )
     }
 
@@ -58,6 +64,7 @@ public struct ClaudeLogParser {
         var uuid: String?
         var timestamp: String?
         var requestId: String?
+        var cwd: String?
         var message: Message?
     }
 

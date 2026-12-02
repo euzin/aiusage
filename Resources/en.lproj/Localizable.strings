@@ -1,0 +1,2 @@
+/* English is the development language: the string keys in code are the English text,
+   so this file stays empty. It exists so the app bundle declares an English localization. */
