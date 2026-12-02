@@ -37,10 +37,13 @@ Requires macOS 14 or later.
 ### Homebrew
 
 ```bash
-brew install --cask --no-quarantine euzin/aiusage/aiusage
+brew tap euzin/aiusage
+brew trust --cask euzin/aiusage/aiusage
+brew install --cask euzin/aiusage/aiusage
+xattr -d com.apple.quarantine /Applications/AIUsage.app
 ```
 
-This installs from the `euzin/homebrew-aiusage` tap. The release build is ad-hoc signed and not notarized, so macOS blocks it unless the quarantine attribute is removed; `--no-quarantine` does that.
+This installs from the `euzin/homebrew-aiusage` tap. Recent Homebrew versions refuse to load a cask from a third-party tap until you run `brew trust`; older versions do not have that command, so skip that line there. The release build is ad-hoc signed and not notarized, so macOS blocks it until the quarantine attribute is removed; the `xattr` line does that.
 
 ### Download
 
